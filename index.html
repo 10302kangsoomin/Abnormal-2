@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수민이 옷입히기 게임</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff3f8;color:#503c50;font-family:system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:18px}.head{text-align:center;color:#a64f83}.head h1{margin:4px;font-size:27px}
+.layout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(280px,1.1fr);gap:16px}
+.card{background:#fff;border:2px solid #f1cadd;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 4px 0 #f7dce9}
+canvas{display:block;width:min(100%,360px);margin:auto;image-rendering:pixelated;border-radius:12px;background:#f8ddec}
+button{border:1px solid #e8c5d7;background:#fff8fc;color:#68475b;border-radius:10px;padding:8px;cursor:pointer;font-weight:650}
+button:hover,button.active{background:#f8d9e9;border-color:#bd6b98}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.themes{grid-template-columns:repeat(5,1fr)}
+.choice{font-size:12px;min-height:66px}.choice span{display:block;font-size:23px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+input{width:100%;padding:10px;border:1px solid #e8c5d7;border-radius:9px;margin-top:5px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.post{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;border-bottom:1px dashed #e8c5d7;padding:10px 0}.post canvas{width:110px}
+small{color:#987b8d}.label{font-size:13px;font-weight:bold;margin-bottom:7px}
+@media(max-width:650px){.layout{grid-template-columns:1fr}.grid{gap:5px}.choice{font-size:10px;padding:5px 2px}}
+</style></head>
+<body><main>
+<header class="head"><div>✦ PIXEL FASHION STUDIO ✦</div><h1>♡ 수민이 옷입히기 게임 ♡</h1><p>나만의 수민이를 꾸미고 패션 게시판에 자랑해 봐!</p></header>
+<div class="layout">
+<section>
+<div class="card"><div class="label">✧ MY CHARACTER</div><canvas id="stage" width="240" height="300"></canvas><div class="row"><button id="random">🎲 랜덤 코디</button><button id="reset">↺ 초기화</button><button id="photo">📸 사진 저장</button></div></div>
+<div class="card"><div class="label">배경 선택</div><div class="grid" id="backgrounds"></div></div>
+</section>
+<section>
+<div class="card"><div class="label">10가지 테마</div><div class="grid themes" id="themes"></div></div>
+<div class="card"><div class="label">옷장</div><div class="tabs" id="tabs"></div><div class="grid" id="items"></div></div>
+<div class="card"><div class="label">게시판에 작품 올리기</div><div class="fields"><label>캐릭터 이름<input id="character" maxlength="24" value="수민이"></label><label>제작자<input id="creator" maxlength="24" placeholder="이름 입력"></label></div><div class="row"><button id="publish">✧ 게시하기</button></div><p id="message"></p></div>
+</section></div>
+<section class="card"><h2>♡ FASHION BOARD ♡</h2><div id="board"><small>아직 게시물이 없어! 첫 번째 디자이너가 되어봐.</small></div></section>
+</main>
+<script>
+const themes=[
+['공주','👑','로즈 골드 웨이브,티아라 롱헤어,핑크 트윈테일,진주 포니테일,금발 컬,라벤더 웨이브,공주 반묶음,실버 롱헤어,리본 번헤어,플라워 브레이드'],
+['히어로','🦸','레드 숏컷,블루 포니테일,실버 스파이크,블랙 하이테일,네온 트윈테일,보라 웨이브,쿨 보브,화이트 롱헤어,히어로 번,블루 브레이드'],
+['학교','🎒','단정한 생머리,양갈래,하프업,내추럴 단발,포니테일,땋은 머리,앞머리 웨이브,로우 번,리본 트윈테일,내추럴 롱헤어'],
+['힙한','🧢','실버 레이어드,컬러 브레이드,하이 포니,샤기컷,투톤 보브,네온 트윈,웨이브 번,블랙 레이어드,볼드 컬,쇼트 울프컷'],
+['레트로','📻','복고 웨이브,체리 핀업,컬리 보브,레트로 포니,빈티지 롱헤어,롤 헤어,트윈 번,레드 웨이브,클래식 보브,리본 컬'],
+['아이돌','🎤','핑크 웨이브,블론드 하프업,트윈테일,실버 포니테일,보라 레이어드,블랙 생머리,하이 번,체리 컬,스타 브레이드,글리터 보브'],
+['귀여운','🐰','복슬 양갈래,리본 트윈테일,강아지 웨이브,버블 단발,하트 포니테일,솜사탕 컬,땋은 양갈래,동글 보브,곰돌이 번,핑크 생머리'],
+['한복','🏵️','쪽진 머리,댕기 긴머리,단아한 반묶음,올림머리,땋은 댕기,흑단 생머리,꽃 비녀 머리,전통 트윈,장신구 올림머리,우아한 웨이브'],
+['도도한','🖤','블랙 슬릭,시크 롱웨이브,애쉬 보브,하이 포니,클래식 번,다크 레이어드,실버 롱헤어,스트레이트 컷,로우 포니,우아한 컬'],
+['너드','🤓','둥근 단발,내추럴 생머리,땋은 머리,잔잔한 웨이브,로우 트윈,컬리 보브,도서관 포니,내추럴 번,앞머리 롱헤어,브라운 웨이브']
+];
+const cats=[['hair','헤어스타일','💇'],['top','상의','👚'],['bottom','하의','👗'],['shoes','신발','👟'],['dress','드레스','💃'],['acc','악세서리','🎀']];
+const sets={
+top:['레이스 블라우스','히어로 슈트','교복 셔츠','오버핏 후드','폴카 블라우스','스파클 탑','곰돌이 니트','분홍 저고리','블랙 블라우스','아가일 니트'],
+bottom:['샤 스커트','액션 팬츠','체크 플리츠','와이드 데님','도트 스커트','스테이지 스커트','딸기 스커트','분홍 치마','펜슬 스커트','코듀로이 팬츠'],
+shoes:['유리 구두','하이테크 부츠','로퍼','청키 스니커즈','레트로 로퍼','글리터 부츠','리본 메리제인','꽃신','블랙 힐','브라운 로퍼'],
+dress:['로즈 공주 드레스','스타 슈트','세일러 드레스','데님 원피스','도트 원피스','아이돌 스테이지','토끼 드레스','색동 한복','블랙 이브닝','북클럽 원피스'],
+acc:['티아라','히어로 마스크','학생 가방','버킷햇','헤어 스카프','마이크','토끼 귀','비녀','블랙 선글라스','동그란 안경']
+};
+const backgrounds=['궁전','히어로 도시','교실','스트릿','레트로 카페','콘서트','디저트 카페','한옥','미술관','도서관'];
+const bgEmoji=['🏰','🌆','🏫','🛹','📻','🎤','🍰','🏯','🖼️','📚'];
+const bgColors=['#f8ddec','#d6e8ff','#dce9fa','#d9d6ef','#f5dcb9','#413a73','#fce3db','#e9d9c6','#d9d7e1','#dce9d8'];
+const palette=['#e98db4','#799bd0','#6e9dcf','#9b91dc','#d6a56d','#d58ac4','#f0a8b8','#bd8c75','#55505e','#a7a078'];
+let theme=0,tab='hair',bg=0,look={hair:1,top:0,bottom:0,shoes:0,dress:-1,acc:0};
+const $=id=>document.getElementById(id);
+function listFor(k){return k==='hair'?themes[theme][2].split(','):sets[k].map((v,i)=>theme===i?v:v)}
+function render(){
+$('themes').innerHTML=themes.map((t,i)=>`<button class="${i===theme?'active':''}" data-theme="${i}">${t[1]}<br><small>${t[0]}</small></button>`).join('');
+$('themes').querySelectorAll('button').forEach(b=>b.onclick=()=>{theme=+b.dataset.theme;bg=theme;render();});
+$('tabs').innerHTML=cats.map(c=>`<button class="${tab===c[0]?'active':''}" data-tab="${c[0]}">${c[2]} ${c[1]}</button>`).join('');
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderItems()});
+$('backgrounds').innerHTML=backgrounds.map((v,i)=>`<button class="${bg===i?'active':''}" data-bg="${i}">${bgEmoji[i]}<br><small>${v}</small></button>`).join('');
+$('backgrounds').querySelectorAll('button').forEach(b=>b.onclick=()=>{bg=+b.dataset.bg;render();});
+renderItems();draw();
+}
+function renderItems(){ $('items').innerHTML=listFor(tab).map((v,i)=>`<button class="choice ${look[tab]===i?'active':''}" data-i="${i}"><span>${cats.find(c=>c[0]===tab)[2]}</span>${v}</button>`).join('');
+$('items').querySelectorAll('button').forEach(b=>b.onclick=()=>{look[tab]=+b.dataset.i;if(tab==='dress')look.top=look.bottom=-1;if(tab==='top'||tab==='bottom')look.dress=-1;renderItems();draw()});}
+function draw(canvas=$('stage')){
+let c=canvas,ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;let col=palette[theme];ctx.fillStyle=bgColors[bg];ctx.fillRect(0,0,240,300);
+ctx.fillStyle='#ffffff66';for(let x=12;x<240;x+=38)ctx.fillRect(x,30,22,90);
+ctx.fillStyle='#b99bad';ctx.fillRect(0,260,240,40);
+ctx.fillStyle='#b18c9e';ctx.fillRect(80,278,80,5);
+let skin='#f4c5a8',hair=['#b66a72','#7d4c47','#d9aa72','#4d3446','#bd8cbe','#332a36','#9d6e56','#e1bd9b','#554151','#b17a59'][look.hair];
+ctx.fillStyle=skin;ctx.fillRect(101,235,15,43);ctx.fillRect(125,235,15,43);
+ctx.fillStyle='#f0d4dc';ctx.fillRect(96,273,24,8);ctx.fillRect(121,273,25,8);
+ctx.fillStyle=look.dress>=0?palette[(look.dress+theme)%10]:palette[(look.bottom+theme+10)%10];ctx.fillRect(83,177,74,65);
+ctx.fillStyle=look.dress>=0?palette[(look.dress+theme)%10]:palette[(look.top+theme+10)%10];ctx.fillRect(86,132,68,58);
+ctx.fillStyle=skin;ctx.fillRect(74,140,17,49);ctx.fillRect(150,140,17,49);ctx.fillRect(74,182,17,9);ctx.fillRect(150,182,17,9);
+ctx.fillStyle=skin;ctx.fillRect(108,108,27,22);ctx.fillRect(94,60,56,63);
+ctx.fillStyle=hair;ctx.fillRect(88,51,68,23);ctx.fillRect(87,62,13,51);ctx.fillRect(147,62,13,49);ctx.fillRect(94,45,55,17);
+if(look.hair%3===0){ctx.fillRect(80,43,22,44);ctx.fillRect(150,42,20,44)}if(look.hair%3===1)ctx.fillRect(91,34,62,15);
+ctx.fillRect(98,59,15,13);ctx.fillRect(116,57,15,12);ctx.fillRect(132,59,14,13);
+ctx.fillStyle='#56394b';ctx.fillRect(102,83,7,7);ctx.fillRect(137,83,7,7);
+ctx.fillStyle='#e58b9c';ctx.fillRect(102,94,9,4);ctx.fillRect(134,94,9,4);
+ctx.fillStyle='#a75a70';ctx.fillRect(117,101,10,3);
+if(look.acc>=0){ctx.fillStyle=['#f6d56d','#e4d1bd','#efb5cb','#fff','#f5d3e1'][look.acc%5];if(look.acc%3===0){ctx.fillRect(105,31,27,8);ctx.fillRect(113,23,12,12)}else if(look.acc%3===1){ctx.fillRect(100,80,5,6);ctx.fillRect(139,80,5,6)}else ctx.fillRect(111,127,23,5)}
+}
+function download(canvas,name){let a=document.createElement('a');a.download=name;a.href=canvas.toDataURL('image/png');a.click()}
+$('random').onclick=()=>{for(let k of Object.keys(look))look[k]=Math.floor(Math.random()*10);look.dress=Math.random()<.35?Math.floor(Math.random()*10):-1;renderItems();draw()};
+$('reset').onclick=()=>{look={hair:1,top:0,bottom:0,shoes:0,dress:-1,acc:0};renderItems();draw()};
+$('photo').onclick=()=>download($('stage'),'soomin-fashion.png');
+$('publish').onclick=()=>{let name=$('character').value.trim(),creator=$('creator').value.trim();if(!name||!creator){$('message').textContent='캐릭터 이름과 제작자 이름을 모두 입력해 줘!';return}
+let copy=document.createElement('canvas');copy.width=240;copy.height=300;draw(copy);let item=document.createElement('div');item.className='post';let im=document.createElement('img');im.src=copy.toDataURL();im.style.width='110px';im.style.imageRendering='pixelated';let info=document.createElement('div');let title=document.createElement('b');title.textContent=name;let by=document.createElement('p');by.textContent='by. '+creator;let themeText=document.createElement('small');themeText.textContent=themes[theme][0]+' 컨셉 · '+backgrounds[bg];info.append(title,by,themeText);item.append(im,info);let board=$('board');if(board.querySelector('small'))board.innerHTML='';board.prepend(item);$('message').textContent='게시판에 작품을 올렸어! ♡';};
+render();
+</script></body></html>
