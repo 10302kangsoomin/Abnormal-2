@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>수민이 옷입히기</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="app"><div id="room"><canvas id="stage" aria-label="수민이"></canvas></div>
+<section class="box" id="closet"><div id="colors"></div><nav id="cats"></nav><div id="items"></div></section>
+<nav id="bgs"></nav><nav id="bar"><button id="rand">🎲 랜덤 코디</button><button id="reset">초기화</button><button id="photo">📷 사진 찍기</button><button id="board">게시판</button></nav></main>
+<div class="modal" id="pm"><div class="box"><canvas id="shot" width="400" height="720"></canvas><div class="form"><input id="cn" maxlength="12" value="수민이" placeholder="캐릭터 이름"><input id="mk" maxlength="12" placeholder="제작자 이름"><button id="save">PNG 저장</button><button id="post">게시판에 올리기</button><button class="x">닫기</button><p id="msg" role="status"></p></div></div></div>
+<div class="modal" id="bm"><div class="box"><div id="cards"></div><button class="x">닫기</button></div></div>
+<div id="rot">↻<br>휴대폰을 가로로 돌려주세요</div>
+<script src="app.js"></script>
+</body></html>
